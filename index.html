@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>House Tax & Rebate Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9fafb;
+      padding: 2rem;
+      max-width: 600px;
+      margin: auto;
+    }
+    h1 {
+      text-align: center;
+    }
+    input {
+      width: 100%;
+      padding: 0.5rem;
+      margin-bottom: 1rem;
+      font-size: 1rem;
+    }
+    button {
+      width: 100%;
+      padding: 0.6rem;
+      font-size: 1rem;
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 0.25rem;
+    }
+    .results {
+      background: white;
+      border-radius: 0.5rem;
+      padding: 1rem;
+      margin-top: 1.5rem;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    }
+    .line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.4rem;
+    }
+    .line strong {
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <h1>House Tax & Rebate Calculator</h1>
+  <p>Enter the <strong>final price (after GST, PST, and rebate)</strong>:</p>
+  <input type="number" id="finalPrice" placeholder="Enter final price" />
+  <button onclick="calculate()">Calculate</button>
+
+  <div class="results" id="results" style="display:none;">
+    <div class="line"><strong>List:</strong> <span id="finalAfterRebate"></span></div>
+    <div class="line"><strong>List Before Rebate:</strong> <span id="totalBeforeRebate"></span></div>
+    <div class="line"><strong>Base House Price:</strong> <span id="basePrice"></span></div>
+    <div class="line"><strong>GST (5%):</strong> <span id="gst"></span></div>
+    <div class="line"><strong>PST (8%):</strong> <span id="pst"></span></div>
+    <div class="line"><strong>PST Rebate:</strong> <span id="rebate"></span></div>
+    <div class="line"><strong>Effective House Cost (Base + PST - Rebate):</strong> <strong><span id="effectiveHouseCost"></span></strong></div>
+
+  <script>
+    function calculate() {
+      const total = parseFloat(document.getElementById('finalPrice').value);
+      const gstRate = 0.05;
+      const pstRate = 0.08;
+      const rebate = 24000;
+
+      if (isNaN(total) || total <= 0) {
+        alert("Please enter a valid final price.");
+        return;
+      }
+
+      // Reverse-calculate base price (since rebate already in total)
+      const base = (total + rebate) / (1 + gstRate + pstRate);
+      const gst = base * gstRate;
+      const pst = base * pstRate;
+      const totalBeforeRebate = base + gst + pst;
+      const finalAfterRebate = totalBeforeRebate - rebate;
+      const effectiveHouseCost = base + pst - rebate;
+
+      // Display results
+      document.getElementById("basePrice").textContent = base.toLocaleString(undefined, {style:'currency', currency:'CAD'});
+      document.getElementById("gst").textContent = gst.toLocaleString(undefined, {style:'currency', currency:'CAD'});
+      document.getElementById("pst").textContent = pst.toLocaleString(undefined, {style:'currency', currency:'CAD'});
+      document.getElementById("totalBeforeRebate").textContent = totalBeforeRebate.toLocaleString(undefined, {style:'currency', currency:'CAD'});
+      document.getElementById("rebate").textContent = rebate.toLocaleString(undefined, {style:'currency', currency:'CAD'});
+      document.getElementById("finalAfterRebate").textContent = finalAfterRebate.toLocaleString(undefined, {style:'currency', currency:'CAD'});
+      document.getElementById("effectiveHouseCost").textContent = effectiveHouseCost.toLocaleString(undefined, {style:'currency', currency:'CAD'});
+      
+      document.getElementById("results").style.display = "block";
+    }
+  </script>
+</body>
+</html>
